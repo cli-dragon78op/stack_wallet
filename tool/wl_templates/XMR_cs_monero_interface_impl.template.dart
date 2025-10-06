@@ -1,5 +1,11 @@
 //ON
 import 'package:cs_monero/cs_monero.dart' as lib_monero;
+import 'package:cs_monero/src/deprecated/get_height_by_date.dart'
+    as cs_monero_deprecated;
+import 'package:cs_monero/src/ffi_bindings/monero_wallet_bindings.dart'
+    as xmr_wallet_ffi;
+import 'package:cs_monero/src/ffi_bindings/wownero_wallet_bindings.dart'
+    as wow_wallet_ffi;
 
 //END_ON
 import '../../models/input.dart';
@@ -250,7 +256,7 @@ class _CsMoneroInterfaceImpl extends CsMoneroInterface {
       _wallets[walletId]!.getListeners().isNotEmpty;
 
   @override
-  void addListener(String walletId, CsMoneroWalletListener listener) =>
+  void addListener(String walletId, CsWalletListener listener) =>
       _wallets[walletId]?.addListener(
         lib_monero.WalletListener(
           onSyncingUpdate: listener.onSyncingUpdate,
@@ -532,6 +538,22 @@ class _CsMoneroInterfaceImpl extends CsMoneroInterface {
   @override
   List<String> getWowneroWordList(String language, int seedLength) =>
       lib_monero.getWowneroWordList(language, seedWordsLength: seedLength);
+
+  @override
+  int getHeightByDate(DateTime date, {required CsCoin csCoin}) =>
+      switch (csCoin) {
+        CsCoin.monero => cs_monero_deprecated.getMoneroHeightByDate(date: date),
+        CsCoin.wownero => cs_monero_deprecated.getWowneroHeightByDate(
+          date: date,
+        ),
+      };
+
+  @override
+  bool validateAddress(String address, int network, {required CsCoin csCoin}) =>
+      switch (csCoin) {
+        CsCoin.monero => xmr_wallet_ffi.validateAddress(address, network),
+        CsCoin.wownero => wow_wallet_ffi.validateAddress(address, network),
+      };
 }
 
 //END_ON
